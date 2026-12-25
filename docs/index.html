@@ -8,7 +8,12 @@
 header{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;padding:16px}
 header h1{margin:0;font-size:26px}header p{margin:2px 0 10px;opacity:.92;font-size:13px}
 .demo{display:inline-block;background:#f59e0b;color:#451a03;font-weight:700;font-size:11px;padding:2px 8px;border-radius:99px}
-.search{width:100%;padding:11px 14px;border:0;border-radius:12px;font-size:15px}
+.searchrow{position:relative;display:flex;gap:8px;align-items:stretch}
+.search{flex:1;min-width:0;padding:11px 14px;border:0;border-radius:12px;font-size:15px}
+.filterbtn{flex:0 0 auto;max-width:42%;border:0;border-radius:12px;background:#fff;color:#14532d;font-weight:700;font-size:14px;padding:0 14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filtermenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#fff;color:#1c2a1c;border-radius:14px;box-shadow:0 8px 28px #0003;padding:6px;min-width:min(240px,80vw)}
+.filtermenu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:10px 12px;font-size:14px;cursor:pointer}
+.filtermenu button.on{background:#dcfce7;color:#14532d;font-weight:800}
 .marquee{background:#fef9c3;color:#713f12;overflow:hidden;white-space:nowrap;padding:7px 0;font-size:13px}
 .marquee span{display:inline-block;padding-left:100%;animation:mq 28s linear infinite}
 @keyframes mq{to{transform:translateX(-100%)}}
@@ -44,23 +49,34 @@ dialog{border:0;border-radius:16px;max-width:min(92vw,480px);width:100%;padding:
 dialog::backdrop{background:#0008}
 .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px;font-size:13px}
 .back{background:none;border:0;color:#16a34a;font-weight:700;cursor:pointer;padding:6px 0;font-size:15px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.acctbtn{background:#ffffff26;color:#fff;border:1px solid #ffffff66;border-radius:99px;padding:6px 13px;font-weight:700;font-size:13px;cursor:pointer;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tabs button{flex:1;border:1px solid #bbd3bb;background:#fff;border-radius:12px;padding:11px;font-weight:800;font-size:15px;cursor:pointer;color:#14532d}
+.tabs button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+.btn2{background:#fff;color:#b91c1c;border:1px solid #fecaca;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+.err{color:#b91c1c;font-size:13px;min-height:18px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:400;margin:8px 0}
+.check input{width:auto;margin:2px 0 0}
 </style></head><body>
 <header>
-<span class="demo">DEMO</span>
+<div class="toprow"><span class="demo">DEMO</span><button class="acctbtn" id="headerAcct" type="button" onclick="show('account')">Daftar / Masuk</button></div>
 <h1>Pasar Lembur</h1>
 <p>Pasar Online Desa Tanjungsari Timur · Cikaum, Subang</p>
+<div class="searchrow">
 <input class="search" id="q" type="search" placeholder="Cari produk atau toko…" aria-label="Cari produk atau toko">
+<button class="filterbtn" id="filterBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleFilter(event)">Semua ▾</button>
+<div class="filtermenu hidden" id="filterMenu" role="menu" aria-label="Filter kategori"></div>
+</div>
 </header>
 <div class="marquee"><span id="mq"></span></div>
 <main>
 <section id="view-home">
-<div class="chips" id="cats"></div>
-<div class="chips" id="dusuns"></div>
 <div id="promoWrap"><h2>🔥 Lagi Promo</h2><div class="grid" id="promo"></div></div>
 <h2 id="prodTitle">Produk Warga</h2><div class="grid" id="products"></div>
 <p id="empty" class="hidden">Tidak ada produk yang cocok. Coba kata atau filter lain.</p>
 <h2>Toko Warga (12 toko contoh · 5 dusun)</h2><div class="grid" id="shops"></div>
-<div class="note" style="margin-top:16px"><b>Versi web demo.</b> Toko dan produk di halaman ini data contoh (DEMO). Backend, akun pengguna, dan pembayaran resmi (Midtrans/QRIS) belum tersambung — checkout di sini simulasi, tidak ada uang berpindah dan pesanan tidak terkirim ke penjual.</div>
+<div class="note" style="margin-top:16px"><b>Versi web demo.</b> Toko dan produk di halaman ini data contoh (DEMO). Backend dan pembayaran resmi (Midtrans/QRIS) belum tersambung; akun di sini demo tersimpan di perangkat pengguna — checkout di sini simulasi, tidak ada uang berpindah dan pesanan tidak terkirim ke penjual.</div>
 </section>
 <section id="view-shop" class="hidden">
 <button class="back" onclick="show('home')">← Kembali</button>
@@ -71,7 +87,7 @@ dialog::backdrop{background:#0008}
 <h2>Keranjang</h2><div id="cartBox"></div>
 <div class="panel" id="checkoutBox">
 <h2 style="margin-top:0">Checkout (simulasi)</h2>
-<p style="font-size:13px">Label pembeli Anda: <b>Pembeli Baru ❕</b><br>
+<p style="font-size:13px"><span id="buyerLabel">Label pembeli Anda: <b>Pembeli Baru ❕</b></span><br>
 <span style="color:#64748b">Label kepercayaan pembeli: Pembeli Baik ✅ · Pembeli Baru ❕ · Perlu Hati-hati ⚠️</span></p>
 <label>Nama pembeli</label><input id="buyerName" placeholder="Nama Anda">
 <label>Dusun tujuan</label><select id="buyerDusun"></select>
@@ -88,12 +104,11 @@ dialog::backdrop{background:#0008}
 </section>
 <section id="view-account" class="hidden">
 <h2>Akun</h2>
-<div class="panel"><p><b>Pembeli Baru ❕</b></p>
-<p style="font-size:14px">Label kepercayaan pembeli di Pasar Lembur:<br>
+<div id="accountBox"></div>
+<div class="panel"><p style="font-size:14px;margin:0">Label kepercayaan pembeli di Pasar Lembur:<br>
 ✅ <b>Pembeli Baik</b> — riwayat belanja lancar<br>
 ❕ <b>Pembeli Baru</b> — belum ada riwayat<br>
-⚠️ <b>Perlu Hati-hati</b> — ada riwayat menolak COD / sulit dihubungi</p>
-<p class="note">Akun asli, Buka Toko/Lapak dengan verifikasi KTP, chat, dan notifikasi menyusul bersama backend. Di versi web demo ini belum ada pendaftaran akun.</p></div>
+⚠️ <b>Perlu Hati-hati</b> — ada riwayat menolak COD / sulit dihubungi</p></div>
 </section>
 </main>
 <dialog id="detail"></dialog>
@@ -105,12 +120,14 @@ dialog::backdrop{background:#0008}
 <script>
 const D={"shops": [{"id": 1, "name": "Warung Sembako Bu Yayah", "owner": "Bu Yayah", "dusun": "Krajan 1", "tagline": "Sembako lengkap, harga warung", "description": "Warung sembako di Krajan 1, buka tiap hari 05.30–21.00. Beras, minyak, gula, telur, dan kebutuhan dapur harian.", "color": "#166534", "rating": 4.9, "isOpen": true, "productCount": 5}, {"id": 2, "name": "Kebun Sayur Pak Dedi", "owner": "Pak Dedi", "dusun": "Krajan 2", "tagline": "Sayur petik pagi, antar hari ini", "description": "Sayuran dari kebun sendiri di Krajan 2. Dipetik pagi hari, diantar segar ke rumah pembeli.", "color": "#15803d", "rating": 4.8, "isOpen": true, "productCount": 6}, {"id": 3, "name": "Telur & Ayam Kang Ujang", "owner": "Kang Ujang", "dusun": "Lampeni", "tagline": "Telur segar dari kandang sendiri", "description": "Peternak ayam petelur dan ayam kampung di Lampeni. Telur dikumpulkan tiap pagi.", "color": "#b45309", "rating": 4.9, "isOpen": true, "productCount": 3}, {"id": 4, "name": "Dapur Bu Entin", "owner": "Bu Entin", "dusun": "Turi", "tagline": "Masakan rumahan, dibuat saat dipesan", "description": "Nasi rames, sayur matang, dan lauk rumahan khas Sunda. Menerima pesanan hajatan kecil.", "color": "#dc2626", "rating": 5, "isOpen": true, "productCount": 5}, {"id": 5, "name": "Ikan Segar Pak Oman", "owner": "Pak Oman", "dusun": "Kurutug", "tagline": "Lele & nila kolam sendiri", "description": "Budidaya ikan lele dan nila di Kurutug. Ikan ditangkap saat ada pesanan, bisa sekalian dibersihkan.", "color": "#0369a1", "rating": 4.7, "isOpen": true, "productCount": 3}, {"id": 6, "name": "Toko Tani Makmur", "owner": "Pak Haji Maman", "dusun": "Krajan 1", "tagline": "Pupuk, benih, dan alat tani", "description": "Kebutuhan pertanian warga: pupuk, benih sayur, pestisida, dan alat kebun sederhana.", "color": "#4d7c0f", "rating": 4.6, "isOpen": true, "productCount": 4}, {"id": 7, "name": "Camilan Neng Sari", "owner": "Neng Sari", "dusun": "Krajan 2", "tagline": "Keripik & camilan rumahan", "description": "Keripik singkong, pisang, dan camilan kering buatan rumahan, cocok buat oleh-oleh.", "color": "#c2410c", "rating": 4.8, "isOpen": true, "productCount": 3}, {"id": 8, "name": "Buah Kebun Pak Asep", "owner": "Pak Asep", "dusun": "Lampeni", "tagline": "Buah musiman dari kebun warga", "description": "Pisang, pepaya, mangga, dan buah musiman dari kebun warga Lampeni dan sekitarnya.", "color": "#65a30d", "rating": 4.7, "isOpen": true, "productCount": 4}, {"id": 9, "name": "Kopi & Gorengan Mang Odang", "owner": "Mang Odang", "dusun": "Turi", "tagline": "Gorengan hangat pagi & sore", "description": "Bala-bala, gehu, pisang goreng, dan kopi tubruk. Goreng dadakan saat dipesan.", "color": "#92400e", "rating": 4.8, "isOpen": true, "productCount": 3}, {"id": 10, "name": "Anyaman Bu Kokom", "owner": "Bu Kokom", "dusun": "Kurutug", "tagline": "Anyaman bambu & tikar pandan", "description": "Boboko, tampah, tikar pandan, dan kerajinan anyaman buatan tangan warga Kurutug.", "color": "#a16207", "rating": 4.9, "isOpen": true, "productCount": 3}, {"id": 11, "name": "Servis Motor Kang Rudi", "owner": "Kang Rudi", "dusun": "Krajan 1", "tagline": "Servis & ganti oli, bisa dipanggil", "description": "Bengkel motor rumahan: servis ringan, ganti oli, tambal ban. Bisa dipanggil ke rumah dalam desa.", "color": "#334155", "rating": 4.8, "isOpen": true, "productCount": 3}, {"id": 12, "name": "Kebutuhan Rumah Bu Teti", "owner": "Bu Teti", "dusun": "Lampeni", "tagline": "Sabun, deterjen, alat dapur", "description": "Kebutuhan rumah tangga: sabun, deterjen, tisu, gas melon, dan alat dapur sederhana.", "color": "#0f766e", "rating": 4.7, "isOpen": true, "productCount": 4}], "products": [{"id": 33, "name": "Gorengan Campur 10 pcs", "price": 10000, "compareAtPrice": 12000, "unit": "10 pcs", "stock": 59, "sold": 313, "category": "Makanan Siap Saji", "description": "Bala-bala, gehu, pisang goreng, ubi — goreng dadakan.", "color": "#fef3c7", "icon": "flame", "shopId": 9, "shopName": "Kopi & Gorengan Mang Odang", "shopDusun": "Turi"}, {"id": 35, "name": "Es Teh Manis Jumbo", "price": 5000, "compareAtPrice": 6000, "unit": "cup jumbo", "stock": 80, "sold": 267, "category": "Makanan Siap Saji", "description": "Es teh manis cup jumbo, tehnya wangi melati.", "color": "#fef9c3", "icon": "cup", "shopId": 9, "shopName": "Kopi & Gorengan Mang Odang", "shopDusun": "Turi"}, {"id": 15, "name": "Nasi Rames Ayam Goreng", "price": 15000, "compareAtPrice": 18000, "unit": "porsi", "stock": 18, "sold": 258, "category": "Makanan Siap Saji", "description": "Nasi, ayam goreng, sambal, lalap, dan sayur.", "color": "#ffedd5", "icon": "utensils", "shopId": 4, "shopName": "Dapur Bu Entin", "shopDusun": "Turi"}, {"id": 2, "name": "Minyak Goreng 1 liter", "price": 19500, "compareAtPrice": null, "unit": "botol", "stock": 60, "sold": 210, "category": "Sembako", "description": "Minyak goreng kemasan botol 1 liter.", "color": "#fef3c7", "icon": "droplets", "shopId": 1, "shopName": "Warung Sembako Bu Yayah", "shopDusun": "Krajan 1"}, {"id": 42, "name": "Gas LPG 3 kg (isi ulang)", "price": 22000, "compareAtPrice": 25000, "unit": "tabung", "stock": 20, "sold": 208, "category": "Kebutuhan Rumah", "description": "Isi ulang gas melon, tukar tabung kosong.", "color": "#dcfce7", "icon": "flame", "shopId": 12, "shopName": "Kebutuhan Rumah Bu Teti", "shopDusun": "Lampeni"}, {"id": 34, "name": "Kopi Tubruk + Gorengan 5 pcs", "price": 8000, "compareAtPrice": null, "unit": "paket", "stock": 39, "sold": 199, "category": "Makanan Siap Saji", "description": "Paket santai: kopi tubruk panas dan 5 gorengan.", "color": "#e7e5e4", "icon": "coffee", "shopId": 9, "shopName": "Kopi & Gorengan Mang Odang", "shopDusun": "Turi"}, {"id": 19, "name": "Ikan Lele Segar 1 kg", "price": 24000, "compareAtPrice": 28000, "unit": "kg", "stock": 45, "sold": 187, "category": "Daging/Ikan/Telur", "description": "Lele kolam sendiri, isi 6–8 ekor, bisa dibersihkan.", "color": "#e0f2fe", "icon": "fish", "shopId": 5, "shopName": "Ikan Segar Pak Oman", "shopDusun": "Kurutug"}, {"id": 4, "name": "Telur Ayam Ras 1 kg", "price": 32000, "compareAtPrice": null, "unit": "kg", "stock": 30, "sold": 176, "category": "Daging/Ikan/Telur", "description": "Telur ayam ras segar, ±16 butir per kg.", "color": "#ffedd5", "icon": "egg", "shopId": 1, "shopName": "Warung Sembako Bu Yayah", "shopDusun": "Krajan 1"}, {"id": 26, "name": "Keripik Singkong Balado 250 g", "price": 15000, "compareAtPrice": 18000, "unit": "bungkus", "stock": 50, "sold": 164, "category": "Makanan Siap Saji", "description": "Keripik singkong renyah bumbu balado pedas manis.", "color": "#ffedd5", "icon": "package", "shopId": 7, "shopName": "Camilan Neng Sari", "shopDusun": "Krajan 2"}, {"id": 16, "name": "Sayur Asem + Ikan Asin", "price": 12000, "compareAtPrice": null, "unit": "porsi", "stock": 30, "sold": 158, "category": "Makanan Siap Saji", "description": "Sayur asem segar dengan ikan asin dan sambal terasi.", "color": "#dcfce7", "icon": "soup", "shopId": 4, "shopName": "Dapur Bu Entin", "shopDusun": "Turi"}, {"id": 45, "name": "Galon Air Isi Ulang 19 L", "price": 7000, "compareAtPrice": null, "unit": "galon", "stock": 50, "sold": 156, "category": "Kebutuhan Rumah", "description": "Air isi ulang depot, antar sampai rumah.", "color": "#e0f2fe", "icon": "droplets", "shopId": 12, "shopName": "Kebutuhan Rumah Bu Teti", "shopDusun": "Lampeni"}, {"id": 7, "name": "Kangkung Segar 3 ikat", "price": 6000, "compareAtPrice": null, "unit": "3 ikat", "stock": 35, "sold": 143, "category": "Sayur & Buah", "description": "Kangkung darat segar, dipetik saat dipesan.", "color": "#dcfce7", "icon": "leaf", "shopId": 2, "shopName": "Kebun Sayur Pak Dedi", "shopDusun": "Krajan 2"}, {"id": 1, "name": "Beras Premium 5 kg", "price": 72000, "compareAtPrice": 80000, "unit": "karung 5 kg", "stock": 40, "sold": 132, "category": "Sembako", "description": "Beras pulen kemasan 5 kg, stok selalu baru.", "color": "#fef9c3", "icon": "wheat", "shopId": 1, "shopName": "Warung Sembako Bu Yayah", "shopDusun": "Krajan 1"}, {"id": 14, "name": "Ayam Potong Segar 1 kg", "price": 38000, "compareAtPrice": null, "unit": "kg", "stock": 20, "sold": 129, "category": "Daging/Ikan/Telur", "description": "Ayam potong segar, dipotong pagi hari.", "color": "#fee2e2", "icon": "beef", "shopId": 3, "shopName": "Telur & Ayam Kang Ujang", "shopDusun": "Lampeni"}, {"id": 27, "name": "Keripik Pisang Manis 250 g", "price": 16000, "compareAtPrice": null, "unit": "bungkus", "stock": 45, "sold": 121, "category": "Makanan Siap Saji", "description": "Keripik pisang kepok manis gurih.", "color": "#fef9c3", "icon": "banana", "shopId": 7, "shopName": "Camilan Neng Sari", "shopDusun": "Krajan 2"}, {"id": 40, "name": "Ganti Oli Mesin + Oli", "price": 65000, "compareAtPrice": null, "unit": "per motor", "stock": 99, "sold": 117, "category": "Jasa", "description": "Oli mesin matic/bebek sudah termasuk jasa ganti.", "color": "#e0f2fe", "icon": "droplets", "shopId": 11, "shopName": "Servis Motor Kang Rudi", "shopDusun": "Krajan 1"}, {"id": 12, "name": "Telur Ayam Kampung 10 butir", "price": 30000, "compareAtPrice": 35000, "unit": "10 butir", "stock": 18, "sold": 112, "category": "Daging/Ikan/Telur", "description": "Telur ayam kampung asli dari kandang sendiri.", "color": "#fef3c7", "icon": "egg", "shopId": 3, "shopName": "Telur & Ayam Kang Ujang", "shopDusun": "Lampeni"}, {"id": 20, "name": "Ikan Nila Segar 1 kg", "price": 32000, "compareAtPrice": null, "unit": "kg", "stock": 30, "sold": 104, "category": "Daging/Ikan/Telur", "description": "Nila merah segar, daging tebal.", "color": "#e0f2fe", "icon": "fish", "shopId": 5, "shopName": "Ikan Segar Pak Oman", "shopDusun": "Kurutug"}, {"id": 3, "name": "Gula Pasir 1 kg", "price": 18500, "compareAtPrice": null, "unit": "kg", "stock": 50, "sold": 98, "category": "Sembako", "description": "Gula pasir putih kemasan 1 kg.", "color": "#f1f5f9", "icon": "package", "shopId": 1, "shopName": "Warung Sembako Bu Yayah", "shopDusun": "Krajan 1"}, {"id": 8, "name": "Bayam Hijau 2 ikat", "price": 5000, "compareAtPrice": null, "unit": "2 ikat", "stock": 30, "sold": 97, "category": "Sayur & Buah", "description": "Bayam hijau daun lebar, cocok buat sayur bening.", "color": "#dcfce7", "icon": "sprout", "shopId": 2, "shopName": "Kebun Sayur Pak Dedi", "shopDusun": "Krajan 2"}, {"id": 29, "name": "Pisang Ambon 1 sisir", "price": 18000, "compareAtPrice": null, "unit": "sisir", "stock": 20, "sold": 93, "category": "Sayur & Buah", "description": "Pisang ambon matang pohon, manis legit.", "color": "#fef9c3", "icon": "banana", "shopId": 8, "shopName": "Buah Kebun Pak Asep", "shopDusun": "Lampeni"}, {"id": 18, "name": "Karedok Bumbu Kacang", "price": 10000, "compareAtPrice": null, "unit": "porsi", "stock": 25, "sold": 91, "category": "Makanan Siap Saji", "description": "Sayur mentah segar dengan bumbu kacang ulek dadakan.", "color": "#dcfce7", "icon": "leaf", "shopId": 4, "shopName": "Dapur Bu Entin", "shopDusun": "Turi"}, {"id": 6, "name": "Cabai Rawit Merah 250 g", "price": 22000, "compareAtPrice": 25000, "unit": "250 gram", "stock": 20, "sold": 88, "category": "Sayur & Buah", "description": "Cabai rawit merah petik pagi, pedas segar.", "color": "#fee2e2", "icon": "flame", "shopId": 2, "shopName": "Kebun Sayur Pak Dedi", "shopDusun": "Krajan 2"}, {"id": 43, "name": "Deterjen Bubuk 800 g", "price": 17000, "compareAtPrice": null, "unit": "bungkus", "stock": 40, "sold": 88, "category": "Kebutuhan Rumah", "description": "Deterjen bubuk untuk cuci tangan dan mesin.", "color": "#e0f2fe", "icon": "package", "shopId": 12, "shopName": "Kebutuhan Rumah Bu Teti", "shopDusun": "Lampeni"}, {"id": 11, "name": "Bawang Merah 500 g", "price": 21000, "compareAtPrice": null, "unit": "500 gram", "stock": 22, "sold": 84, "category": "Sayur & Buah", "description": "Bawang merah kering, siap simpan.", "color": "#fae8ff", "icon": "package", "shopId": 2, "shopName": "Kebun Sayur Pak Dedi", "shopDusun": "Krajan 2"}, {"id": 39, "name": "Servis Ringan Motor Matic", "price": 50000, "compareAtPrice": null, "unit": "per motor", "stock": 99, "sold": 84, "category": "Jasa", "description": "Bersihkan CVT, cek rem, rantai, dan kelistrikan.", "color": "#e2e8f0", "icon": "wrench", "shopId": 11, "shopName": "Servis Motor Kang Rudi", "shopDusun": "Krajan 1"}, {"id": 24, "name": "Pupuk Organik Kompos 10 kg", "price": 30000, "compareAtPrice": null, "unit": "karung 10 kg", "stock": 30, "sold": 82, "category": "Pertanian", "description": "Kompos matang dari kotoran ternak dan sisa tanaman.", "color": "#ecfccb", "icon": "leaf", "shopId": 6, "shopName": "Toko Tani Makmur", "shopDusun": "Krajan 1"}, {"id": 30, "name": "Pepaya California 1 buah", "price": 12000, "compareAtPrice": null, "unit": "buah ±1 kg", "stock": 24, "sold": 77, "category": "Sayur & Buah", "description": "Pepaya california merah manis.", "color": "#ffedd5", "icon": "citrus", "shopId": 8, "shopName": "Buah Kebun Pak Asep", "shopDusun": "Lampeni"}, {"id": 9, "name": "Tomat Merah 1 kg", "price": 14000, "compareAtPrice": null, "unit": "kg", "stock": 25, "sold": 76, "category": "Sayur & Buah", "description": "Tomat merah matang pohon.", "color": "#fee2e2", "icon": "apple", "shopId": 2, "shopName": "Kebun Sayur Pak Dedi", "shopDusun": "Krajan 2"}, {"id": 21, "name": "Lele Bumbu Siap Goreng 500 g", "price": 20000, "compareAtPrice": null, "unit": "500 gram", "stock": 20, "sold": 73, "category": "Makanan Siap Saji", "description": "Lele sudah dibersihkan dan dibumbui, tinggal goreng.", "color": "#fef9c3", "icon": "fish", "shopId": 5, "shopName": "Ikan Segar Pak Oman", "shopDusun": "Kurutug"}, {"id": 44, "name": "Sabun Mandi Cair 450 ml", "price": 24000, "compareAtPrice": null, "unit": "botol", "stock": 35, "sold": 71, "category": "Kebutuhan Rumah", "description": "Sabun cair refill botol pump.", "color": "#fae8ff", "icon": "droplets", "shopId": 12, "shopName": "Kebutuhan Rumah Bu Teti", "shopDusun": "Lampeni"}, {"id": 10, "name": "Wortel Lokal 1 kg", "price": 13000, "compareAtPrice": null, "unit": "kg", "stock": 28, "sold": 69, "category": "Sayur & Buah", "description": "Wortel lokal manis, ukuran sedang.", "color": "#ffedd5", "icon": "carrot", "shopId": 2, "shopName": "Kebun Sayur Pak Dedi", "shopDusun": "Krajan 2"}, {"id": 22, "name": "Pupuk NPK 16-16-16 5 kg", "price": 85000, "compareAtPrice": null, "unit": "karung 5 kg", "stock": 25, "sold": 66, "category": "Pertanian", "description": "Pupuk NPK untuk padi dan sayuran, kemasan eceran 5 kg.", "color": "#dcfce7", "icon": "sprout", "shopId": 6, "shopName": "Toko Tani Makmur", "shopDusun": "Krajan 1"}, {"id": 5, "name": "Kopi Bubuk Robusta 250 g", "price": 28000, "compareAtPrice": null, "unit": "bungkus", "stock": 25, "sold": 64, "category": "Sembako", "description": "Kopi bubuk sangrai rumahan, wangi kuat.", "color": "#e7e5e4", "icon": "coffee", "shopId": 1, "shopName": "Warung Sembako Bu Yayah", "shopDusun": "Krajan 1"}, {"id": 32, "name": "Jeruk Peras 1 kg", "price": 15000, "compareAtPrice": null, "unit": "kg", "stock": 28, "sold": 61, "category": "Sayur & Buah", "description": "Jeruk peras segar buat es jeruk.", "color": "#ffedd5", "icon": "citrus", "shopId": 8, "shopName": "Buah Kebun Pak Asep", "shopDusun": "Lampeni"}, {"id": 28, "name": "Ranginang Terasi 500 g", "price": 22000, "compareAtPrice": null, "unit": "bungkus", "stock": 30, "sold": 58, "category": "Makanan Siap Saji", "description": "Ranginang terasi siap goreng, gurihnya nendang.", "color": "#fef3c7", "icon": "cake", "shopId": 7, "shopName": "Camilan Neng Sari", "shopDusun": "Krajan 2"}, {"id": 17, "name": "Rendang Daging 250 g", "price": 45000, "compareAtPrice": null, "unit": "250 gram", "stock": 10, "sold": 57, "category": "Makanan Siap Saji", "description": "Rendang empuk bumbu medok, dimasak perlahan.", "color": "#fee2e2", "icon": "beef", "shopId": 4, "shopName": "Dapur Bu Entin", "shopDusun": "Turi"}, {"id": 41, "name": "Tambal Ban Panggilan", "price": 20000, "compareAtPrice": null, "unit": "per ban", "stock": 99, "sold": 53, "category": "Jasa", "description": "Ban bocor di jalan dalam desa? Kang Rudi datang.", "color": "#fee2e2", "icon": "wrench", "shopId": 11, "shopName": "Servis Motor Kang Rudi", "shopDusun": "Krajan 1"}, {"id": 23, "name": "Benih Cabai Rawit 10 g", "price": 35000, "compareAtPrice": null, "unit": "sachet", "stock": 40, "sold": 48, "category": "Pertanian", "description": "Benih cabai rawit unggul, daya tumbuh tinggi.", "color": "#fee2e2", "icon": "flame", "shopId": 6, "shopName": "Toko Tani Makmur", "shopDusun": "Krajan 1"}, {"id": 31, "name": "Mangga Harum Manis 1 kg", "price": 25000, "compareAtPrice": 30000, "unit": "kg", "stock": 16, "sold": 45, "category": "Sayur & Buah", "description": "Mangga harum manis musiman, stok terbatas.", "color": "#fef3c7", "icon": "apple", "shopId": 8, "shopName": "Buah Kebun Pak Asep", "shopDusun": "Lampeni"}, {"id": 13, "name": "Ayam Kampung Hidup ±1 kg", "price": 65000, "compareAtPrice": null, "unit": "ekor", "stock": 12, "sold": 41, "category": "Daging/Ikan/Telur", "description": "Ayam kampung hidup, bisa minta dipotongkan.", "color": "#ffedd5", "icon": "beef", "shopId": 3, "shopName": "Telur & Ayam Kang Ujang", "shopDusun": "Lampeni"}, {"id": 36, "name": "Boboko Anyaman Bambu", "price": 35000, "compareAtPrice": null, "unit": "buah", "stock": 14, "sold": 27, "category": "Kebutuhan Rumah", "description": "Boboko bambu untuk nasi, anyaman rapat dan kuat.", "color": "#fef3c7", "icon": "basket", "shopId": 10, "shopName": "Anyaman Bu Kokom", "shopDusun": "Kurutug"}, {"id": 38, "name": "Tampah Bambu Besar", "price": 28000, "compareAtPrice": null, "unit": "buah", "stock": 18, "sold": 22, "category": "Kebutuhan Rumah", "description": "Tampah bambu untuk menampi beras dan jemur kerupuk.", "color": "#fef9c3", "icon": "circle", "shopId": 10, "shopName": "Anyaman Bu Kokom", "shopDusun": "Kurutug"}, {"id": 25, "name": "Cangkul + Gagang Kayu", "price": 95000, "compareAtPrice": null, "unit": "buah", "stock": 8, "sold": 19, "category": "Pertanian", "description": "Cangkul baja dengan gagang kayu jati.", "color": "#e7e5e4", "icon": "hammer", "shopId": 6, "shopName": "Toko Tani Makmur", "shopDusun": "Krajan 1"}, {"id": 37, "name": "Tikar Pandan 120×180 cm", "price": 85000, "compareAtPrice": null, "unit": "lembar", "stock": 9, "sold": 15, "category": "Kebutuhan Rumah", "description": "Tikar pandan anyaman tangan, adem dan awet.", "color": "#ecfccb", "icon": "layers", "shopId": 10, "shopName": "Anyaman Bu Kokom", "shopDusun": "Kurutug"}, {"id": 46, "name": "Nasi Goreng Toping Tempe", "price": 12000, "compareAtPrice": null, "unit": "porsi", "stock": 20, "sold": 0, "category": "Makanan Siap Saji", "description": "Nasi goreng rumahan dengan toping tempe bumbu kecap manis-gurih dan jeruk limo. Dibuat saat dipesan.", "color": "#dcfce7", "icon": "package", "shopId": 4, "shopName": "Dapur Bu Entin", "shopDusun": "Turi"}], "categories": ["Sembako", "Sayur & Buah", "Daging/Ikan/Telur", "Makanan Siap Saji", "Kebutuhan Rumah", "Pertanian", "Jasa"], "dusun": ["Krajan 1", "Krajan 2", "Lampeni", "Turi", "Kurutug"], "announcements": ["Gratis ongkir sesama dusun untuk belanja minimal Rp50.000 dari satu toko yang sama!", "Promo Dapur Bu Entin (Dusun Turi): Nasi Goreng Toping Tempe Rp12.000/porsi, dibuat saat dipesan.", "Contoh event: Posyandu balita & lansia di balai desa Selasa, 29 Desember 2026 mulai pukul 08.00 — bawa buku KIA/KMS, ya.", "Contoh event: Kerja bakti bersih lingkungan tiap dusun Sabtu, 2 Januari 2027 pukul 07.00, bawa alat kebersihan masing-masing.", "Jam antar kurir lokal pukul 07.00–19.00 WIB; pesanan yang masuk malam hari diantar pagi berikutnya."], "tariffs": [{"dusun": "Krajan 1", "fee": 3000}, {"dusun": "Krajan 2", "fee": 3000}, {"dusun": "Lampeni", "fee": 4000}, {"dusun": "Turi", "fee": 4000}, {"dusun": "Kurutug", "fee": 5000}], "ongkirSamaDusun": 2000};
 const ICONS={flame:"🔥",cup:"🥤",utensils:"🍽️",droplets:"🫗",leaf:"🥬",egg:"🥚",fish:"🐟",wheat:"🌾",cookie:"🍪",apple:"🍎",shirt:"👕",wrench:"🔧",sprout:"🌱",milk:"🥛",coffee:"☕",cake:"🍰",beef:"🥩",carrot:"🥕",package:"📦",sparkles:"✨"};
-let cat="Semua",dusun="Semua Dusun",cart={};
+let cat="Semua",cart={};
 const rp=n=>"Rp"+n.toLocaleString("id-ID");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("mq").textContent=D.announcements.join("   •   ");
-function chips(el,items,cur,fn){el.innerHTML=items.map(i=>`<button class="chip ${i===cur?"on":""}" onclick="${fn}('${i.replace(/'/g,"\\'")}')">${esc(i)}</button>`).join("")}
-function setCat(c){cat=c;render()} function setDusun(d){dusun=d;render()}
+function setCat(c){cat=c;closeFilter();render()}
+function toggleFilter(e){e.stopPropagation();const m=document.getElementById("filterMenu"),open=m.classList.toggle("hidden")===false;document.getElementById("filterBtn").setAttribute("aria-expanded",open)}
+function closeFilter(){document.getElementById("filterMenu").classList.add("hidden");document.getElementById("filterBtn").setAttribute("aria-expanded","false")}
+document.addEventListener("click",e=>{if(!e.target.closest(".searchrow"))closeFilter()});
 function card(p){
  const disc=p.compareAtPrice?Math.round((1-p.price/p.compareAtPrice)*100):0;
  return `<article class="card"><div class="thumb" style="background:${p.color||"#e7f3e7"}" onclick="detail(${p.id})">${ICONS[p.icon]||"🛍️"}${disc?`<span class="badge">-${disc}%</span>`:""}</div>
@@ -120,10 +137,10 @@ function card(p){
  <div class="meta">Terjual ${p.sold} · Stok ${p.stock}</div>
  <button class="btn" ${p.stock<1?"disabled":""} onclick="add(${p.id})">+ Keranjang</button></div></article>`}
 function render(){
- chips(document.getElementById("cats"),["Semua",...D.categories],cat,"setCat");
- chips(document.getElementById("dusuns"),["Semua Dusun",...D.dusun],dusun,"setDusun");
+ document.getElementById("filterBtn").textContent=cat+" ▾";
+ document.getElementById("filterMenu").innerHTML=["Semua",...D.categories].map(c=>`<button type="button" role="menuitemradio" aria-checked="${c===cat}" class="${c===cat?"on":""}" onclick="setCat('${c.replace(/'/g,"\\'")}')">${c===cat?"✓ ":""}${esc(c)}</button>`).join("");
  const q=document.getElementById("q").value.toLowerCase();
- const list=D.products.filter(p=>(cat==="Semua"||p.category===cat)&&(dusun==="Semua Dusun"||p.shopDusun===dusun)&&(!q||(p.name+" "+p.shopName).toLowerCase().includes(q)));
+ const list=D.products.filter(p=>(cat==="Semua"||p.category===cat)&&(!q||(p.name+" "+p.shopName).toLowerCase().includes(q)));
  document.getElementById("products").innerHTML=list.map(card).join("");
  document.getElementById("empty").classList.toggle("hidden",list.length>0);
  const promo=D.products.filter(p=>p.compareAtPrice).sort((a,b)=>(1-b.price/b.compareAtPrice)-(1-a.price/a.compareAtPrice)).slice(0,4);
@@ -189,11 +206,110 @@ function checkout(){
  ${cartGroups().map(g=>`<div class="total"><span>${esc(g.shop.name)} (Dusun ${esc(g.shop.dusun)})</span><span>${rp(g.items.reduce((a,{p,q})=>a+p.price*q,0))}</span></div>`).join("")}
  <p class="note">Ini simulasi demo: pesanan tidak terkirim ke penjual dan tidak ada pembayaran sungguhan. Pembayaran resmi menyusul lewat Midtrans setelah pengelola terdaftar.</p></div>`;
  cart={};renderCart();document.getElementById("orderDone").scrollIntoView({behavior:"smooth"})}
+
+// ----- Akun demo (tersimpan di perangkat ini saja) -----
+const AKUN_KEY="pasarLemburAkunDemo",SESI_KEY="pasarLemburSesiDemo",TOKO_KEY="pasarLemburTokoDemo";
+let acctTab="daftar";
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function hashSandi(x){let h=5381;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return "d"+h.toString(36)}
+function akunSaya(){const a=lsGet(AKUN_KEY);return a&&lsGet(SESI_KEY)===a.phone?a:null}
+function setAcctTab(t){acctTab=t;renderAccount()}
+function renderAccount(){
+ const a=akunSaya(),box=document.getElementById("accountBox");
+ document.getElementById("headerAcct").textContent=a?("👤 "+a.name):"Daftar / Masuk";
+ document.getElementById("buyerLabel").innerHTML=a?`Pembeli: <b>${esc(a.name)}</b> · <b>Pembeli Baru ❕</b>`:"Label pembeli Anda: <b>Pembeli Baru ❕</b>";
+ if(a){
+  document.getElementById("buyerName").value=a.name;
+  document.getElementById("buyerDusun").value=a.dusun;
+  document.getElementById("buyerAddr").value=a.address||"";
+  const toko=lsGet(TOKO_KEY);
+  box.innerHTML=`<div class="panel">
+   <p style="margin:0 0 4px"><b style="font-size:18px">${esc(a.name)}</b> · <b>Pembeli Baru ❕</b></p>
+   <p class="meta" style="white-space:normal;font-size:13px">📱 ${esc(a.phone)} · Dusun ${esc(a.dusun)}${a.address?" · "+esc(a.address):""}</p>
+   <p class="note">Akun demo tersimpan di HP/perangkat ini saja, belum tersambung server. Nama Anda otomatis dipakai di checkout.</p>
+   <button class="btn2" type="button" onclick="keluarAkun()">Keluar</button></div>
+  <div class="panel"><h2 style="margin-top:0">🏪 Buka Toko / Lapak</h2>
+  ${toko?`<p style="font-size:14px"><b>${esc(toko.shopName)}</b> — status: <b>Menunggu verifikasi pengelola</b> (demo).<br>
+   <span class="meta" style="white-space:normal">Nama sesuai KTP: ${esc(toko.ktpName)} · NIK ${esc(toko.nikMasked)} · Komisi pengelola 3% disetujui. Belanja tetap memakai nama pribadi Anda, dan Anda tidak bisa membeli/memberi rating di toko sendiri.</span></p>
+   <button class="btn2" type="button" onclick="batalToko()">Batalkan pengajuan (demo)</button>`
+  :`<p style="font-size:14px">Semua pengguna bisa menjadi penjual setelah melengkapi syarat toko/lapak dan verifikasi KTP. Pengajuan menunggu persetujuan pengelola.</p>
+   <label>Nama toko / lapak *</label><input id="shopName" placeholder="Contoh: Warung Bu Ani">
+   <label>Foto toko / lapak *</label><input id="shopPhoto" type="file" accept="image/*">
+   <label>Nama sesuai KTP *</label><input id="ktpName" placeholder="Nama lengkap sesuai KTP">
+   <label>NIK (16 digit) *</label><input id="ktpNik" inputmode="numeric" maxlength="16" placeholder="16 digit angka">
+   <label>Foto KTP *</label><input id="ktpPhoto" type="file" accept="image/*">
+   <label class="check"><input type="checkbox" id="agreeKomisi"><span>Saya setuju komisi pengelola <b>3%</b> dipotong dari aliran uang penjualan sejak uji coba.</span></label>
+   <p class="err" id="tokoErr"></p>
+   <button class="btn" style="width:100%" type="button" onclick="ajukanToko()">Ajukan Buka Toko (Demo)</button>
+   <p class="meta" style="white-space:normal;margin-top:8px">Demo: foto tidak diunggah ke mana pun dan NIK hanya disimpan tersamar di perangkat ini. Verifikasi KTP sungguhan menyusul bersama backend.</p>`}
+  </div>`;
+  return;
+ }
+ box.innerHTML=`<div class="panel">
+  <div class="tabs">
+   <button type="button" class="${acctTab==="daftar"?"on":""}" onclick="setAcctTab('daftar')">Daftar Akun</button>
+   <button type="button" class="${acctTab==="masuk"?"on":""}" onclick="setAcctTab('masuk')">Masuk</button>
+  </div>
+  ${acctTab==="daftar"?`
+   <label>Nama lengkap *</label><input id="regName" placeholder="Nama Anda" autocomplete="name">
+   <label>Nomor HP *</label><input id="regPhone" inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="tel">
+   <label>Dusun *</label><select id="regDusun">${D.dusun.map(d=>`<option>${esc(d)}</option>`).join("")}</select>
+   <label>Alamat / patokan</label><textarea id="regAddr" rows="2" placeholder="RT/RW, patokan rumah"></textarea>
+   <label>Kata sandi * (minimal 6 karakter)</label><input id="regPass" type="password" autocomplete="new-password">
+   <p class="err" id="acctErr"></p>
+   <button class="btn" style="width:100%" type="button" onclick="daftarAkun()">Daftar</button>`
+  :`
+   <label>Nomor HP *</label><input id="loginPhone" inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="tel">
+   <label>Kata sandi *</label><input id="loginPass" type="password" autocomplete="current-password">
+   <p class="err" id="acctErr"></p>
+   <button class="btn" style="width:100%" type="button" onclick="masukAkun()">Masuk</button>
+   <p class="meta" style="white-space:normal">Belum punya akun di perangkat ini? Ketuk <b>Daftar Akun</b> di atas.</p>`}
+  <p class="note" style="margin-top:12px">Akun demo tersimpan di HP/perangkat ini saja (localStorage), belum tersambung server. Jangan pakai kata sandi penting Anda di sini.</p>
+ </div>`;
+}
+function acctError(m){document.getElementById("acctErr").textContent=m}
+function daftarAkun(){
+ const name=document.getElementById("regName").value.trim(),
+ phone=document.getElementById("regPhone").value.replace(/[^0-9+]/g,""),
+ dusun=document.getElementById("regDusun").value,
+ address=document.getElementById("regAddr").value.trim(),
+ pass=document.getElementById("regPass").value;
+ if(!name)return acctError("Nama wajib diisi.");
+ if(phone.replace(/\D/g,"").length<9)return acctError("Nomor HP belum benar (minimal 9 digit).");
+ if(pass.length<6)return acctError("Kata sandi minimal 6 karakter.");
+ lsSet(AKUN_KEY,{name,phone,dusun,address,passHash:hashSandi(pass),label:"Pembeli Baru ❕"});
+ lsSet(SESI_KEY,phone);renderAccount();renderCart();
+ alert("Selamat datang, "+name+"! Akun demo tersimpan di perangkat ini. Label Anda: Pembeli Baru ❕");
+}
+function masukAkun(){
+ const phone=document.getElementById("loginPhone").value.replace(/[^0-9+]/g,""),
+ pass=document.getElementById("loginPass").value,a=lsGet(AKUN_KEY);
+ if(!a)return acctError("Belum ada akun demo di perangkat ini. Silakan Daftar Akun dulu.");
+ if(a.phone!==phone||a.passHash!==hashSandi(pass))return acctError("Nomor HP atau kata sandi tidak cocok.");
+ lsSet(SESI_KEY,phone);renderAccount();renderCart();
+}
+function keluarAkun(){lsSet(SESI_KEY,null);renderAccount()}
+function ajukanToko(){
+ const err=m=>document.getElementById("tokoErr").textContent=m;
+ const shopName=document.getElementById("shopName").value.trim(),
+ ktpName=document.getElementById("ktpName").value.trim(),
+ nik=document.getElementById("ktpNik").value.replace(/\D/g,"");
+ if(!shopName)return err("Nama toko/lapak wajib diisi.");
+ if(!document.getElementById("shopPhoto").files.length)return err("Foto toko/lapak wajib dipilih.");
+ if(!ktpName)return err("Nama sesuai KTP wajib diisi.");
+ if(nik.length!==16)return err("NIK harus 16 digit angka.");
+ if(!document.getElementById("ktpPhoto").files.length)return err("Foto KTP wajib dipilih.");
+ if(!document.getElementById("agreeKomisi").checked)return err("Persetujuan komisi 3% wajib dicentang.");
+ lsSet(TOKO_KEY,{shopName,ktpName,nikMasked:nik.slice(0,4)+"********"+nik.slice(-4),status:"Menunggu verifikasi pengelola"});
+ renderAccount();
+}
+function batalToko(){lsSet(TOKO_KEY,null);renderAccount()}
 function show(v){for(const x of["home","shop","cart","account"])document.getElementById("view-"+x).classList.toggle("hidden",x!==v);
  for(const x of["home","cart","account"])document.getElementById("nav-"+x).classList.toggle("on",x===v||(v==="shop"&&x==="home"));
- if(v==="cart")renderCart()}
+ if(v==="cart")renderCart();if(v==="account")renderAccount()}
 document.getElementById("buyerDusun").innerHTML=D.dusun.map(d=>`<option>${esc(d)}</option>`).join("");
 document.getElementById("delivery").addEventListener("change",renderCart);
 document.getElementById("buyerDusun").addEventListener("change",renderCart);
-render();renderCart();
+render();renderAccount();renderCart();
 </script></body></html>
