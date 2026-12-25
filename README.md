@@ -34,6 +34,48 @@ dengan pencarian, filter kategori, dan produk contoh dari lima dusun
 | JDK untuk menjalankan Gradle | 21 disarankan, minimal 17 | AGP 9.5.3 mensyaratkan Gradle ≥ 9.6.0 dan JDK ≥ 17; kombinasi di atas memenuhi syarat itu. Android Studio terbaru sudah membawa JDK yang cocok. |
 | Java source/target | 17 | di `app/build.gradle.kts` |
 
+## Build langsung di GitHub (tanpa Android Studio)
+
+Repo ini punya workflow GitHub Actions di `.github/workflows/build.yml`
+yang membangun **APK debug** dan **AAB rilis** di server GitHub:
+
+- Otomatis jalan setiap ada push ke branch `main`.
+- Bisa dijalankan manual: buka repo di GitHub → tab **Actions** →
+  **Build Pasar Lembur** → **Run workflow**.
+- Hasilnya diunduh dari halaman run yang selesai, bagian **Artifacts**:
+  `pasar-lembur-apk-debug` (APK untuk tes di HP) dan
+  `pasar-lembur-aab-release` (AAB rilis). Artifact disimpan **30 hari**,
+  setelah itu terhapus otomatis — jalankan workflow lagi bila perlu.
+- APK debug hasil GitHub bisa langsung dipasang di HP untuk pengujian.
+
+Catatan isi repo: repo GitHub hanya berisi file teks proyek, jadi
+`gradle-wrapper.jar` dan ikon PNG tidak tersimpan di repo. Workflow
+mengunduh `gradle-wrapper.jar` resmi Gradle 9.9.4 dari repo Gradle dan
+memverifikasi checksum SHA-256 resminya sebelum build. Ikon aplikasi
+memakai ikon adaptif vektor (`res/mipmap-anydpi-v26` + `res/drawable`),
+jadi build dari repo tetap jalan dan ikonnya tampil di Android 8.0 ke
+atas; ikon PNG asli semua ukuran ada di ZIP proyek (dipakai perangkat
+Android di bawah 8.0 bila build dari ZIP/Android Studio).
+
+### Signing AAB dari GitHub (opsional, untuk Play Store)
+
+Tanpa pengaturan tambahan, AAB hasil workflow **tidak ditandatangani**
+dan belum bisa diunggah ke Play Store. Agar AAB ditandatangani keystore
+Kang, tambahkan secret berikut di repo GitHub → **Settings → Secrets and
+variables → Actions → New repository secret**:
+
+| Secret | Isi |
+|---|---|
+| `PASAR_LEMBUR_KEYSTORE_BASE64` | File keystore `.jks` yang diubah ke teks base64 (mis. `base64 -w0 pasar-lembur-upload.jks`) |
+| `PASAR_LEMBUR_KEY_ALIAS` | Alias key, misalnya `upload` |
+| `PASAR_LEMBUR_KEYSTORE_PASSWORD` | Kata sandi keystore |
+| `PASAR_LEMBUR_KEY_PASSWORD` | Kata sandi key |
+
+Secret hanya dimasukkan Kang sendiri lewat halaman GitHub itu — **jangan
+mengirim keystore atau kata sandinya lewat chat**, dan jangan menaruhnya
+di file repo. Bila keempat secret ada, workflow otomatis menandatangani
+AAB rilis; bila tidak ada, build tetap berhasil tanpa signing.
+
 ## Membuka di Android Studio
 
 1. Ekstrak ZIP proyek ini ke folder pilihan.
@@ -117,6 +159,7 @@ update lagi. Ikon 512×512 untuk halaman Play Store ada di
 
 ```text
 PasarLembur/
+├── .github/workflows/build.yml (build APK/AAB di GitHub Actions)
 ├── settings.gradle.kts
 ├── build.gradle.kts            (versi AGP dipin di sini)
 ├── gradle.properties

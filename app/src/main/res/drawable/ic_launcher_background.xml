@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latar ikon adaptif Pasar Lembur: hijau tua, senada ikon PNG asli di ZIP.
+     Ikon vektor ini membuat build dari repo GitHub (tanpa file PNG biner)
+     tetap jalan; PNG mipmap di ZIP dipakai perangkat Android < 8.0. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#14532D"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#1B6B3A"
+        android:pathData="M0,78 L108,58 L108,108 L0,108 Z" />
+</vector>
