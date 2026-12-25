@@ -18,7 +18,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -34,8 +33,8 @@ import java.util.Map;
 /**
  * Pasar Lembur v1.1 — tampilan e-commerce ringan, offline.
  *
- * Beranda katalog contoh: header hijau, pita info desa, pencarian, chip
- * kategori, kartu produk 2 kolom dengan ilustrasi produk yang digambar
+ * Beranda katalog contoh: header hijau, pita info desa, pencarian dengan
+ * tombol filter kategori di sampingnya, kartu produk 2 kolom dengan ilustrasi produk yang digambar
  * programatis (tanpa file gambar biner, tanpa foto berhak cipta), halaman
  * keranjang sederhana, dan halaman akun contoh.
  *
@@ -63,7 +62,7 @@ public class MainActivity extends Activity {
     private final Map<Produk, Integer> keranjang = new LinkedHashMap<>();
 
     private LinearLayout daftarProduk;
-    private LinearLayout barisChip;
+    private TextView tombolFilter;
     private LinearLayout isiKeranjangView;
     private TextView infoHasil;
     private TextView labelKeranjangHeader;
@@ -194,7 +193,6 @@ public class MainActivity extends Activity {
 
         isi.addView(buatPitaInfo());
         isi.addView(buatPencarian());
-        isi.addView(buatBarisKategori());
 
         infoHasil = teks("", 12, false, REDUP);
         infoHasil.setPadding(dp(16), dp(8), dp(16), dp(2));
@@ -226,6 +224,15 @@ public class MainActivity extends Activity {
     }
 
     private View buatPencarian() {
+        LinearLayout baris = new LinearLayout(this);
+        baris.setOrientation(LinearLayout.HORIZONTAL);
+        baris.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lpBaris = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpBaris.setMargins(dp(16), 0, dp(16), dp(10));
+        baris.setLayoutParams(lpBaris);
+
         EditText cari = new EditText(this);
         cari.setHint("Cari produk atau toko…");
         cari.setSingleLine(true);
@@ -234,11 +241,6 @@ public class MainActivity extends Activity {
         GradientDrawable latar = latarBulat(Color.WHITE, 24);
         latar.setStroke(dp(1), GARIS);
         cari.setBackground(latar);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(dp(16), 0, dp(16), dp(10));
-        cari.setLayoutParams(lp);
         cari.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
@@ -247,47 +249,46 @@ public class MainActivity extends Activity {
             }
             @Override public void afterTextChanged(Editable s) { }
         });
-        return cari;
+        baris.addView(cari, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        tombolFilter = teks(kategoriAktif + " \u25BE", 14, true, HIJAU);
+        tombolFilter.setGravity(Gravity.CENTER);
+        tombolFilter.setSingleLine(true);
+        tombolFilter.setEllipsize(TextUtils.TruncateAt.END);
+        tombolFilter.setPadding(dp(14), dp(13), dp(14), dp(13));
+        GradientDrawable latarFilter = latarBulat(Color.WHITE, 24);
+        latarFilter.setStroke(dp(1), HIJAU);
+        tombolFilter.setBackground(latarFilter);
+        tombolFilter.setContentDescription("Filter kategori");
+        LinearLayout.LayoutParams lpFilter = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpFilter.setMargins(dp(8), 0, 0, 0);
+        tombolFilter.setLayoutParams(lpFilter);
+        tombolFilter.setOnClickListener(v -> pilihKategori());
+        baris.addView(tombolFilter);
+        return baris;
     }
 
-    private View buatBarisKategori() {
-        HorizontalScrollView gulir = new HorizontalScrollView(this);
-        gulir.setHorizontalScrollBarEnabled(false);
-        barisChip = new LinearLayout(this);
-        barisChip.setOrientation(LinearLayout.HORIZONTAL);
-        barisChip.setPadding(dp(12), dp(2), dp(12), dp(2));
-        for (String kategori : KATEGORI) {
-            TextView chip = teks(kategori, 13, true, HIJAU);
-            chip.setPadding(dp(14), dp(8), dp(14), dp(8));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(dp(4), 0, dp(4), 0);
-            chip.setLayoutParams(lp);
-            chip.setTag(kategori);
-            chip.setOnClickListener(v -> {
-                kategoriAktif = kategori;
-                segarkanChip();
-                tampilkanProduk();
-            });
-            barisChip.addView(chip);
-        }
-        gulir.addView(barisChip);
-        segarkanChip();
-        return gulir;
-    }
-
-    private void segarkanChip() {
-        for (int i = 0; i < barisChip.getChildCount(); i++) {
-            TextView chip = (TextView) barisChip.getChildAt(i);
-            boolean aktif = kategoriAktif.equals(chip.getTag());
-            chip.setTextColor(aktif ? Color.WHITE : HIJAU);
-            GradientDrawable latar = latarBulat(aktif ? HIJAU : Color.WHITE, 20);
-            if (!aktif) {
-                latar.setStroke(dp(1), HIJAU);
+    private void pilihKategori() {
+        int terpilih = 0;
+        for (int i = 0; i < KATEGORI.length; i++) {
+            if (KATEGORI[i].equals(kategoriAktif)) {
+                terpilih = i;
+                break;
             }
-            chip.setBackground(latar);
         }
+        new AlertDialog.Builder(this)
+                .setTitle("Filter kategori")
+                .setSingleChoiceItems(KATEGORI, terpilih, (dialog, which) -> {
+                    kategoriAktif = KATEGORI[which];
+                    tombolFilter.setText(kategoriAktif + " \u25BE");
+                    tampilkanProduk();
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Batal", null)
+                .show();
     }
 
     private void tampilkanProduk() {
