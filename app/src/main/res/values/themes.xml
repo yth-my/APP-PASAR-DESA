@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.PasarLembur" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">#FFF8E7</item>
-        <item name="android:navigationBarColor">#FFF8E7</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#124225</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
     </style>
 </resources>

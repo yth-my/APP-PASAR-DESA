@@ -2,10 +2,14 @@
 
 - Nama final: **Pasar Lembur** (dipilih Kang, 25 Desember 2026).
 - Subjudul Play Store: Pasar Lembur — Pasar Online Desa Tanjungsari Timur.
-- Package: `id.edunusa.pasarlembur`, versi 1.0 (versionCode 1), minSdk 24,
+- Package: `id.edunusa.pasarlembur`, versi 1.1 (versionCode 2), minSdk 24,
   targetSdk/compileSdk 36.
-- Tahap ini: fondasi Android offline (katalog contoh 12 produk, 5 dusun,
-  pencarian, filter kategori, keranjang contoh).
+- Tahap ini: fondasi Android offline v1.1 (katalog contoh 12 produk, 5 dusun,
+  header hijau + pita info desa, pencarian, chip kategori terpilih jelas,
+  kartu 2 kolom dengan ilustrasi produk programatis + badge diskon/harga
+  coret contoh, halaman keranjang + checkout COD simulasi, navigasi bawah
+  Beranda/Keranjang/Akun contoh). v1.0 sudah dites Kang di HP dan berfungsi;
+  v1.1 menunggu tes Kang dari artifact GitHub Actions.
 - Belum ada: server produksi, akun per pengguna, Midtrans/QRIS, chat, push.
   Pembayaran sementara COD/simulasi. Komisi pengelola yang direncanakan 3%
   sejak uji coba, dipotong dari aliran uang (keputusan Kang 24 Desember 2026).

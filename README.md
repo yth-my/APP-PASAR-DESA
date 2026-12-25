@@ -3,9 +3,13 @@
 **Pasar Lembur — Pasar Online Desa Tanjungsari Timur** (Kecamatan Cikaum,
 Kabupaten Subang). Nama final dipilih Kang pada 25 Desember 2026.
 
-Proyek Android asli tahap awal: beranda katalog contoh yang berjalan offline,
-dengan pencarian, filter kategori, dan produk contoh dari lima dusun
-(Krajan 1, Krajan 2, Lampeni, Turi, Kurutug).
+Proyek Android asli: beranda katalog contoh yang berjalan offline dengan
+header hijau, pita info desa, pencarian, chip kategori, kartu produk
+2 kolom berilustrasi, halaman keranjang, dan navigasi bawah
+(Beranda/Keranjang/Akun). Produk contoh dari lima dusun
+(Krajan 1, Krajan 2, Lampeni, Turi, Kurutug). Ilustrasi produk digambar
+programatis di kode (bukan foto asli, tanpa file gambar biner) agar repo
+tetap berisi file teks dan aplikasi ringan/offline.
 
 > **Status jujur tahap ini:** backend produksi **belum ada**. Belum ada server,
 > akun per pengguna, pembayaran Midtrans/QRIS, chat, maupun push notification.
@@ -20,7 +24,7 @@ dengan pencarian, filter kategori, dan produk contoh dari lima dusun
 | Nama aplikasi | Pasar Lembur |
 | Subjudul Play Store | Pasar Lembur — Pasar Online Desa Tanjungsari Timur |
 | Package / applicationId | `id.edunusa.pasarlembur` |
-| versionName / versionCode | 1.0 / 1 |
+| versionName / versionCode | 1.1 / 2 |
 | minSdk | 24 (Android 7.0) |
 | targetSdk / compileSdk | 36 |
 | Bahasa | Java (tanpa dependensi eksternal) |

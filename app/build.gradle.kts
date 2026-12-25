@@ -10,8 +10,8 @@ android {
         applicationId = "id.edunusa.pasarlembur"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // Release signing is optional and read only from environment variables.
